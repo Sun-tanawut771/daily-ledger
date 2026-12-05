@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>สมุดรายรับ-รายจ่าย & ระบบออกใบสรุปยอด (ฉบับสมบูรณ์ V2)</title>
+  <title>สมุดรายรับ-รายจ่าย & ระบบออกใบสรุปยอด (ฉบับสมบูรณ์)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -65,14 +65,9 @@
           </h1>
         </div>
         <p class="text-sm text-slate-500 mt-1">
-          บันทึกวัน-เวลาเงินเข้าออก • แนบสลิปรูปภาพ • แยกยอดเงินสด/โอน • เก็บข้อมูลระยะยาว
+          คำนวณยอดอัตโนมัติ • แก้ไขรายการย้อนหลังได้ • ออกใบสรุปยอดเป็นหลักฐานได้ทันที
         </p>
-        <div class="flex flex-wrap items-center gap-2 mt-2">
-          <span id="storageStatusBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-            🔒 ระบบฐานข้อมูลระยะยาว (IndexedDB) พร้อมใช้งาน
-          </span>
-          <span id="backupReminderBanner" class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full"></span>
-        </div>
+        <p id="backupReminderBanner" class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 inline-block px-3 py-1 rounded-full mt-2"></p>
       </div>
 
       <!-- ปุ่มเครื่องมือหลัก -->
@@ -118,32 +113,18 @@
       <div class="hero-gradient text-white rounded-3xl p-6 lg:col-span-6 shadow-xl shadow-indigo-900/15 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-indigo-200">ยอดเงินคงเหลือสุทธิ (รวมทั้งหมด)</span>
+          <span class="text-sm font-medium text-indigo-200">ยอดเงินคงเหลือสุทธิ</span>
           <span class="text-xs px-3 py-1 rounded-full bg-white/15 text-white font-medium backdrop-blur-sm">
             คำนวณอัตโนมัติ
           </span>
         </div>
-        <div class="my-3">
+        <div class="my-4">
           <p id="totalBalance" class="text-4xl sm:text-5xl font-extrabold tracking-tight">฿0.00</p>
-          <p id="livePreviewText" class="text-xs text-indigo-200 mt-1.5 min-h-[1.1rem]"></p>
+          <p id="livePreviewText" class="text-xs text-indigo-200 mt-2 min-h-[1.1rem]"></p>
         </div>
-
-        <!-- ย่อย: ยอดเงินสดคงเหลือ vs ยอดเงินโอนคงเหลือ -->
-        <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/15">
-          <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
-            <p class="text-[11px] text-indigo-200 flex items-center gap-1">
-              <span>💵</span>
-              <span>ยอดเงินสดคงเหลือ</span>
-            </p>
-            <p id="cashBalance" class="text-base sm:text-lg font-extrabold text-amber-300 mt-0.5">฿0.00</p>
-          </div>
-          <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
-            <p class="text-[11px] text-indigo-200 flex items-center gap-1">
-              <span>📲</span>
-              <span>ยอดเงินโอน/บัญชีคงเหลือ</span>
-            </p>
-            <p id="transferBalance" class="text-base sm:text-lg font-extrabold text-sky-300 mt-0.5">฿0.00</p>
-          </div>
+        <div class="flex items-center justify-between text-xs text-indigo-200 pt-3 border-t border-white/15">
+          <span>รายรับจากคลัง (รวมยอดยกมา/เบิกเพิ่ม)</span>
+          <span id="totalTxCount">รวมทั้งหมด 0 รายการ</span>
         </div>
       </div>
 
@@ -214,24 +195,245 @@
         <form id="transactionForm" class="space-y-4">
           <input type="hidden" id="editingIdInput" value="" />
 
-          <!-- จำนวนเงิน + ช่องทางเงินสด/โอน -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            <div class="sm:col-span-7">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="amountInput" class="block text-sm font-semibold text-slate-700">
-                  จำนวนเงิน (บาท)
-                </label>
-                <span id="projectedBalanceBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
-              </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="amountInput" class="block text-sm font-semibold text-slate-700">
+                จำนวนเงิน (บาท)
+              </label>
+              <span id="projectedBalanceBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <input
+              id="amountInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="w-full px-4 py-3.5 text-2xl font-extrabold rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            />
+            <!-- ปุ่มกดตัวเลขด่วน (Quick Amount Chips) -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <button type="button" data-add-amount="20" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 transition">+20</button>
+              <button type="button" data-add-amount="50" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 transition">+50</button>
+              <button type="button" data-add-amount="100" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 transition">+100</button>
+              <button type="button" data-add-amount="500" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 transition">+500</button>
+              <button type="button" data-add-amount="1000" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 transition">+1,000</button>
+              <button type="button" id="clearAmountBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition ml-auto">ล้างยอด</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="titleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                รายละเอียดรายการ
+              </label>
               <input
-                id="amountInput"
-                type="number"
-                step="0.01"
-                min="0.01"
+                id="titleInput"
+                type="text"
                 required
-                placeholder="0.00"
-                class="w-full px-4 py-3 text-2xl font-extrabold rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                placeholder="เช่น ซื้อหมู ไก่ ผัก, น้ำแข็ง 1 กระสอบ"
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
               />
             </div>
 
-            <!-- ช
+            <div>
+              <label for="noteInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                หมายเหตุ / ผู้เบิก / เลขสลิป (ไม่บังคับ)
+              </label>
+              <input
+                id="noteInput"
+                type="text"
+                placeholder="เช่น จ่ายเงินสด, สลิป #104, ยอดยกมา"
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="categorySelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                หมวดหมู่
+              </label>
+              <select
+                id="categorySelect"
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              ></select>
+            </div>
+
+            <div>
+              <label for="dateInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                วันที่ทำรายการ
+              </label>
+              <input
+                id="dateInput"
+                type="date"
+                required
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <button
+            id="submitBtn"
+            type="submit"
+            class="w-full py-3.5 rounded-2xl font-bold text-white bg-rose-500 hover:bg-rose-600 transition shadow-lg shadow-rose-500/20"
+          >
+            บันทึกรายจ่าย (−)
+          </button>
+        </form>
+      </div>
+
+      <!-- กราฟสัดส่วนรายจ่าย -->
+      <div class="glass-card p-6 lg:col-span-5 border border-slate-100 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">สัดส่วนรายจ่ายแยกตามหมวด</h2>
+          <p class="text-xs text-slate-500 mt-0.5">อัปเดตกราฟและยอดรวมแต่ละหมวดอัตโนมัติ</p>
+        </div>
+        <div class="relative h-64 my-3 flex items-center justify-center">
+          <canvas id="expenseChart"></canvas>
+          <p id="emptyChartText" class="hidden text-sm text-slate-400 text-center">
+            ยังไม่มีข้อมูลรายจ่ายสำหรับแสดงกราฟ
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ประวัติรายการทั้งหมด -->
+    <section class="glass-card p-6 border border-slate-100 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-lg font-bold text-slate-900">ประวัติรายการ</h2>
+          <span id="filteredSummaryBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            data-filter="all"
+            type="button"
+            class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white"
+          >
+            ทั้งหมด
+          </button>
+          <button
+            data-filter="expense"
+            type="button"
+            class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200"
+          >
+            รายจ่าย
+          </button>
+          <button
+            data-filter="income"
+            type="button"
+            class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200"
+          >
+            รายรับ
+          </button>
+          <select
+            id="filterCategory"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-700"
+          >
+            <option value="all">ทุกหมวดหมู่</option>
+          </select>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ค้นหารายการ / หมายเหตุ..."
+            class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl text-rose-600 hover:bg-rose-50 transition"
+          >
+            ล้างทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <div id="transactionList" class="divide-y divide-slate-100"></div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: หน้าต่างใบสรุปยอดเพื่อใช้เป็นหลักฐาน (Proof Summary) -->
+  <!-- ========================================================= -->
+  <div
+    id="summaryModal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">สร้างเอกสารสรุปยอด (หลักฐาน)</h3>
+        <button id="closeSummaryModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">
+          ✕
+        </button>
+      </div>
+
+      <!-- ตัวเลือกช่วงเวลาที่ต้องการสรุป -->
+      <div class="px-6 py-3 bg-indigo-50/60 border-b border-indigo-100 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-slate-700">เลือกช่วงสรุปยอด:</span>
+          <button type="button" data-range="all" class="range-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">
+            ทั้งหมด
+          </button>
+          <button type="button" data-range="today" class="range-btn px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 font-semibold">
+            วันนี้
+          </button>
+          <button type="button" data-range="month" class="range-btn px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 font-semibold">
+            เดือนนี้
+          </button>
+          <button type="button" data-range="custom" class="range-btn px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 font-semibold">
+            กำหนดวันเอง
+          </button>
+        </div>
+
+        <div id="customRangeInputs" class="hidden flex flex-wrap items-center gap-2 pt-1">
+          <label class="text-slate-600 font-medium">ตั้งแต่:</label>
+          <input id="customStartDate" type="date" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800" />
+          <label class="text-slate-600 font-medium">ถึง:</label>
+          <input id="customEndDate" type="date" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800" />
+        </div>
+      </div>
+
+      <!-- พื้นที่ใบสรุปยอดที่จะถูกแคปเป็นรูปภาพ / พิมพ์ -->
+      <div class="p-6 max-h-[65vh] overflow-y-auto bg-slate-100/70">
+        <div id="receiptCaptureArea" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="text-center border-b border-dashed border-slate-300 pb-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">OFFICIAL SUMMARY REPORT</p>
+            <h4 class="text-xl font-extrabold text-slate-900 mt-1">ใบสรุปยอดรายรับ-รายจ่าย</h4>
+            <p id="receiptPeriodText" class="text-xs text-slate-500 mt-1">ช่วงข้อมูล: ทั้งหมด</p>
+            <p id="receiptTimestamp" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600">รายรับจากคลังทั้งหมด:</span>
+              <span id="receiptIncome" class="font-bold text-emerald-600">฿0.00</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600">รายจ่ายทั้งหมด:</span>
+              <span id="receiptExpense" class="font-bold text-rose-600">฿0.00</span>
+            </div>
+            <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between">
+              <span class="font-bold text-slate-900">ยอดเงินคงเหลือสุทธิ:</span>
+              <span id="receiptBalance" class="text-xl font-extrabold text-indigo-700">฿0.00</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">รายละเอียดรายจ่ายแยกตามหมวดหมู่</p>
+            <div id="receiptCategoryBreakdown" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">รายการบันทึกทั้งหมดในช่วงนี้ (<span id="receiptItemCount">0</span> รายการ)</p>
+            <div id="receiptItemsList" class="divide-y divide-slate-100 border-t border-b border-slate-200 text-xs"></div>
+          </div>
+
+          <div class="text-center pt-2 text-[11px] text-slate-400">
+            เอกสารนี้สร้างจากระบบบันทึกรายรับ-รายจ่ายอัตโนมัติ
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-slate-200 grid grid-col

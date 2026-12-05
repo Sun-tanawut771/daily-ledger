@@ -103,12 +103,13 @@
           สำรองข้อมูล
         </button>
 
-        <label
-          for="restoreJsonInput"
-          class="px-3.5 py-2.5 text-sm font-medium rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer inline-flex items-center"
+        <button
+          id="restoreTriggerBtn"
+          type="button"
+          class="px-3.5 py-2.5 text-sm font-medium rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
         >
           กู้คืน
-        </label>
+        </button>
         <input id="restoreJsonInput" type="file" accept=".json,.csv,application/json,text/csv,*/*" class="sr-only" />
       </div>
     </header>
@@ -350,12 +351,13 @@
                 <p class="text-sm font-semibold text-slate-700">📎 แนบสลิป / รูปภาพหลักฐาน (ไม่บังคับ)</p>
                 <p class="text-[11px] text-slate-400">ย่อขนาดรูปอัตโนมัติเพื่อประหยัดพื้นที่และเก็บได้นาน</p>
               </div>
-              <label
-                for="slipImageInput"
-                class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+              <button
+                id="slipTriggerBtn"
+                type="button"
+                class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
               >
                 📷 เลือกรูป / ถ่ายรูป
-              </label>
+              </button>
               <input id="slipImageInput" type="file" accept="image/*" class="sr-only" />
             </div>
 
@@ -446,4 +448,4 @@
             id="searchInput"
             type="text"
             placeholder="ค้นหารายการ / หมายเหตุ..."
-    
+  

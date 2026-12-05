@@ -105,13 +105,12 @@
           สำรองข้อมูล
         </button>
 
-        <button
-          id="restoreTriggerBtn"
-          type="button"
-          class="px-3.5 py-2.5 text-sm font-medium rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
+        <label
+          for="restoreJsonInput"
+          class="px-3.5 py-2.5 text-sm font-medium rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer inline-flex items-center"
         >
           กู้คืน
-        </button>
+        </label>
         <input id="restoreJsonInput" type="file" accept=".json,.csv,application/json,text/csv,*/*" class="sr-only" />
       </div>
     </header>
@@ -133,35 +132,17 @@
 
         <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/15">
           <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
-            <div class="flex items-center justify-between gap-1">
-              <p class="text-[11px] text-indigo-200 flex items-center gap-1">
-                <span>💵</span>
-                <span>ยอดเงินสดคงเหลือ</span>
-              </p>
-              <button
-                id="editCashBalanceBtn"
-                type="button"
-                class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-amber-200 transition"
-              >
-                แก้ไข
-              </button>
-            </div>
+            <p class="text-[11px] text-indigo-200 flex items-center gap-1">
+              <span>💵</span>
+              <span>ยอดเงินสดคงเหลือ</span>
+            </p>
             <p id="cashBalance" class="text-base sm:text-lg font-extrabold text-amber-300 mt-0.5">฿0.00</p>
           </div>
           <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
-            <div class="flex items-center justify-between gap-1">
-              <p class="text-[11px] text-indigo-200 flex items-center gap-1">
-                <span>📲</span>
-                <span>ยอดเงินโอน/บัญชีคงเหลือ</span>
-              </p>
-              <button
-                id="editTransferBalanceBtn"
-                type="button"
-                class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-sky-200 transition"
-              >
-                แก้ไข
-              </button>
-            </div>
+            <p class="text-[11px] text-indigo-200 flex items-center gap-1">
+              <span>📲</span>
+              <span>ยอดเงินโอน/บัญชีคงเหลือ</span>
+            </p>
             <p id="transferBalance" class="text-base sm:text-lg font-extrabold text-sky-300 mt-0.5">฿0.00</p>
           </div>
         </div>
@@ -355,13 +336,12 @@
                 <p class="text-sm font-semibold text-slate-700">📎 แนบสลิป / รูปภาพหลักฐาน (ไม่บังคับ)</p>
                 <p class="text-[11px] text-slate-400">ย่อขนาดรูปอัตโนมัติเพื่อประหยัดพื้นที่และเก็บได้นาน</p>
               </div>
-              <button
-                id="slipTriggerBtn"
-                type="button"
-                class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
+              <label
+                for="slipImageInput"
+                class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
               >
                 📷 เลือกรูป / ถ่ายรูป
-              </button>
+              </label>
               <input id="slipImageInput" type="file" accept="image/*" class="sr-only" />
             </div>
 
@@ -447,4 +427,28 @@
             id="filterCategory"
             class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-700"
           >
-            <option valu
+            <option value="all">ทุกหมวดหมู่</option>
+          </select>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ค้นหารายการ / หมายเหตุ..."
+            class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl text-rose-600 hover:bg-rose-50 transition"
+          >
+            ล้างทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <div id="transactionList" class="divide-y divide-slate-100"></div>
+    </section>
+  </div>
+
+  <!-- MODAL: ดูรูปภาพสลิปขนาดใหญ่ -->
+  <div
+    id="imag
